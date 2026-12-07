@@ -1,8 +1,8 @@
 package CourseWork;
 
-import CourseWork.Petri.PetriPTypeMarks;
-import CourseWork.Petri.PetriSimTyped;
-import CourseWork.Petri.PetriTTypeMarks;
+import CourseWork.Petri.PetriPAlt;
+import CourseWork.Petri.PetriSimAlt;
+import CourseWork.Petri.PetriTAlt;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -45,13 +45,13 @@ public class Statistics {
             "обробка оператором 5",
     };
 
-    public static void gatherStatistics(PetriSimTyped sim, double warmup) {
-        PetriPTypeMarks[] statsP = sim.getNet().getListP();
-        PetriTTypeMarks[] statsT = sim.getNet().getListT();
+    public static void gatherStatistics(PetriSimAlt sim, double warmup) {
+        PetriPAlt[] statsP = sim.getNet().getListP();
+        PetriTAlt[] statsT = sim.getNet().getListT();
 
         TreeMap<String, Double> updDouble = new TreeMap<>();
 
-        for (PetriPTypeMarks p : statsP) {
+        for (PetriPAlt p : statsP) {
             if(!p.getName().equals("оператор 4 вільний")){
                 String name = p.getName();
                 updDouble.put("(Залиш.) " + name, (double) p.getMark());
@@ -62,35 +62,9 @@ public class Statistics {
                 updDouble.put("(Сер.) " + "обробка оператором 4", 1 - p.getMean());
                 updDouble.put("(Макс.) " + "обробка оператором 4", (double) p.getObservedMax());
             }
-
-            if(p.getName().equals("цілий костюм у клієнта")){
-                double[] timeInSystem = p.getTokens().stream().filter(n -> n.arrivalTime() >= warmup)
-                        .mapToDouble(n -> n.end_time() - n.arrivalTime()).toArray();
-
-                updDouble.put("(Сер. час в системі цілих)",
-                        Arrays.stream(timeInSystem)
-                                .average()
-                                .orElse(0.0));
-                updDouble.put("(Макс. час в системі цілих)",
-                        Arrays.stream(timeInSystem)
-                                .max()
-                                .orElse(0.0));
-            } else if (p.getName().equals("пошкоджений костюм у клієнта")) {
-                double[] timeInSystem = p.getTokens().stream().filter(n -> n.arrivalTime() >= warmup)
-                        .mapToDouble(n -> n.end_time() - n.arrivalTime()).toArray();
-
-                updDouble.put("(Сер. час в системі пошкоджених)",
-                        Arrays.stream(timeInSystem)
-                                .average()
-                                .orElse(0.0));
-                updDouble.put("(Макс. час в системі пошкоджених)",
-                        Arrays.stream(timeInSystem)
-                                .max()
-                                .orElse(0.0));
-            }
         }
 
-        for (PetriTTypeMarks t : statsT) {
+        for (PetriTAlt t : statsT) {
             String name = t.getName();
 
             updDouble.put("(Залиш.) " + name, (double) t.getBuffer());
@@ -99,24 +73,161 @@ public class Statistics {
                 updDouble.put("(Обр.) " + name, (double) t.getOutMoments().size());
         }
 
+        List<Double> arrivalMoments = statsT[0].getOutMoments();
+        List<Double> endIntactCostumesMoments = statsT[4].getOutMoments();
+        List<Double> assemblyDamagedCostumesMoments = statsT[5].getOutMoments();
+        List<Double> endDamagedCostumesMoments = statsT[6].getOutMoments();
+
+        int op4OutMomentsCount = endIntactCostumesMoments.size() + assemblyDamagedCostumesMoments.size();
+        arrivalMoments = arrivalMoments.subList(0, op4OutMomentsCount);
+
+        List<Double> op4OutMoments = new ArrayList<>(op4OutMomentsCount);
+        op4OutMoments.addAll(endIntactCostumesMoments);
+        op4OutMoments.addAll(assemblyDamagedCostumesMoments);
+        op4OutMoments.sort(Double::compareTo);
+
+        Map<Double, Integer> assemblyFirstIdx = new HashMap<>(assemblyDamagedCostumesMoments.size() * 2);
+        for (int k = 0; k < assemblyDamagedCostumesMoments.size(); k++) {
+            assemblyFirstIdx.putIfAbsent(assemblyDamagedCostumesMoments.get(k), k);
+        }
+
+        int endDamagedSize = endDamagedCostumesMoments.size();
+
+        double intactTimeSum = 0, damagedTimeSum = 0;
+        double intactMax = Double.NEGATIVE_INFINITY, damagedMax = Double.NEGATIVE_INFINITY;
+        int intactCount = 0, damagedCount = 0;
+
+        for (int i = 0; i < arrivalMoments.size(); i++) {
+            double endTime = op4OutMoments.get(i);
+            double arrTime = arrivalMoments.get(i);
+
+            if(arrTime < warmup || endTime < warmup) continue;
+
+            if (endTime <= arrTime) System.out.println("Кінцевий час має бути більше за час надходження!");
+
+            int assemblyIdx = assemblyFirstIdx.getOrDefault(endTime, -1);
+
+            if (assemblyIdx == -1) {
+                double t = endTime - arrTime;
+                intactTimeSum += t;
+                intactCount++;
+                if (t > intactMax) intactMax = t;
+            } else if (assemblyIdx < endDamagedSize) {
+                double t = endDamagedCostumesMoments.get(assemblyIdx) - arrTime;
+                damagedTimeSum += t;
+                damagedCount++;
+                if (t > damagedMax) damagedMax = t;
+            }
+        }
+
+        updDouble.put("(Макс. час в системі пошкоджених)", damagedMax);
+        updDouble.put("(Макс. час в системі цілих)", intactMax);
+        updDouble.put("(Сер. час в системі пошкоджених)", damagedTimeSum/damagedCount);
+        updDouble.put("(Сер. час в системі цілих)", intactTimeSum/intactCount);
+
         synchronized (statisticsLock) {
             updDouble.forEach(Statistics::addSample);
         }
     }
 
-    public static double statisticSupplierTransition(PetriTTypeMarks transition){
+    public static double statisticSupplierTransition(PetriTAlt transition){
         if(Arrays.stream(analysisVariableNames).noneMatch(s -> s.equals(transition.getName()))) return Double.NaN;
         return transition.getMean();
     }
 
-    public static double statisticSupplierPlace(PetriPTypeMarks place){
+    public static double statisticSupplierPlace(PetriPAlt place){
         if(Arrays.stream(analysisVariableNames).noneMatch(s -> s.equals(place.getName()))) return Double.NaN;
-
         if(place.getName().equals("оператор 4 вільний")) return 1 - place.getMean();
+        return place.getMean();
+    }
 
-        return place.getTokens().stream().mapToDouble(n -> n.end_time() - n.arrivalTime())
-                .average()
-                .orElse(0.0);
+    public static double statisticSupplier(PetriSimAlt sim, String statistic){
+        if(statistic.equals("(Сер. час в системі цілих)")) return getIntactCostumesAvgSystemTimeStat(sim);
+        else if (statistic.equals("(Сер. час в системі пошкоджених)")) return getDamagedCostumesAvgSystemTimeStat(sim);
+        else return Double.NaN;
+    }
+
+    public static double getIntactCostumesAvgSystemTimeStat(PetriSimAlt sim){
+        PetriTAlt[] statsT = sim.getNet().getListT();
+        List<Double> arrivalMoments = statsT[0].getOutMoments();
+        List<Double> endIntactCostumesMoments = statsT[4].getOutMoments();
+        List<Double> assemblyDamagedCostumesMoments = statsT[5].getOutMoments();
+
+        int op4OutMomentsCount = endIntactCostumesMoments.size() + assemblyDamagedCostumesMoments.size();
+        arrivalMoments = arrivalMoments.subList(0, op4OutMomentsCount);
+
+        List<Double> op4OutMoments = new ArrayList<>(op4OutMomentsCount);
+        op4OutMoments.addAll(endIntactCostumesMoments);
+        op4OutMoments.addAll(assemblyDamagedCostumesMoments);
+        op4OutMoments.sort(Double::compareTo);
+
+        Map<Double, Integer> assemblyFirstIdx = new HashMap<>(assemblyDamagedCostumesMoments.size() * 2);
+        for (int k = 0; k < assemblyDamagedCostumesMoments.size(); k++) {
+            assemblyFirstIdx.putIfAbsent(assemblyDamagedCostumesMoments.get(k), k);
+        }
+
+        double intactTimeSum = 0;
+        int intactCount = 0;
+
+        for (int i = 0; i < arrivalMoments.size(); i++) {
+            double endTime = op4OutMoments.get(i);
+            double arrTime = arrivalMoments.get(i);
+
+            if (endTime <= arrTime) System.out.println("Кінцевий час має бути більше за час надходження!");
+
+            int assemblyIdx = assemblyFirstIdx.getOrDefault(endTime, -1);
+
+            if (assemblyIdx == -1) {
+                double t = endTime - arrTime;
+                intactTimeSum += t;
+                intactCount++;
+            }
+        }
+
+        return intactTimeSum / intactCount;
+    }
+
+    public static double getDamagedCostumesAvgSystemTimeStat(PetriSimAlt sim){
+        PetriTAlt[] statsT = sim.getNet().getListT();
+        List<Double> arrivalMoments = statsT[0].getOutMoments();
+        List<Double> endIntactCostumesMoments = statsT[4].getOutMoments();
+        List<Double> assemblyDamagedCostumesMoments = statsT[5].getOutMoments();
+        List<Double> endDamagedCostumesMoments = statsT[6].getOutMoments();
+
+        int op4OutMomentsCount = endIntactCostumesMoments.size() + assemblyDamagedCostumesMoments.size();
+        arrivalMoments = arrivalMoments.subList(0, op4OutMomentsCount);
+
+        List<Double> op4OutMoments = new ArrayList<>(op4OutMomentsCount);
+        op4OutMoments.addAll(endIntactCostumesMoments);
+        op4OutMoments.addAll(assemblyDamagedCostumesMoments);
+        op4OutMoments.sort(Double::compareTo);
+
+        Map<Double, Integer> assemblyFirstIdx = new HashMap<>(assemblyDamagedCostumesMoments.size() * 2);
+        for (int k = 0; k < assemblyDamagedCostumesMoments.size(); k++) {
+            assemblyFirstIdx.putIfAbsent(assemblyDamagedCostumesMoments.get(k), k);
+        }
+
+        int endDamagedSize = endDamagedCostumesMoments.size();
+
+        double damagedTimeSum = 0;
+        int damagedCount = 0;
+
+        for (int i = 0; i < arrivalMoments.size(); i++) {
+            double endTime = op4OutMoments.get(i);
+            double arrTime = arrivalMoments.get(i);
+
+            if (endTime <= arrTime) System.out.println("Кінцевий час має бути більше за час надходження!");
+
+            int assemblyIdx = assemblyFirstIdx.getOrDefault(endTime, -1);
+
+            if (assemblyIdx != -1 && assemblyIdx < endDamagedSize) {
+                double t = endDamagedCostumesMoments.get(assemblyIdx) - arrTime;
+                damagedTimeSum += t;
+                damagedCount++;
+            }
+        }
+
+        return damagedTimeSum / damagedCount;
     }
 
     private static void addSample(String key, double x) {

@@ -8,23 +8,23 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class PetriSimTyped implements Cloneable, Serializable {
+public class PetriSimAlt implements Cloneable, Serializable {
 
-    private static final Logger log = LoggerFactory.getLogger(PetriSimTyped.class);
+    private static final Logger log = LoggerFactory.getLogger(PetriSimAlt.class);
 
     private static int next = 1; //лічильник створених об"єктів
 
-    private final PetriNetTyped net;
-    private final ArrayList<PetriPTypeMarks> listPositionsForStatistica = new ArrayList<>();
-    private final PetriPTypeMarks[] listP;
-    private final PetriTTypeMarks[] listT;
+    private final PetriNetAlt net;
+    private final ArrayList<PetriPAlt> listPositionsForStatistica = new ArrayList<>();
+    private final PetriPAlt[] listP;
+    private final PetriTAlt[] listT;
 
     private StateTime timeState;
     private String name;
     private String id; //unique number of object for server
     private boolean warmedUp = false;
 
-    protected PetriTTypeMarks eventMin; // modifier is edited on protected for the subclass access
+    protected PetriTAlt eventMin; // modifier is edited on protected for the subclass access
     protected double timeMin; // modifier is edited on protected for the subclass access
 
 
@@ -33,16 +33,16 @@ public class PetriSimTyped implements Cloneable, Serializable {
      *
      * @param net Petri net that describes the dynamics of object
      */
-    public PetriSimTyped(PetriNetTyped net) {
+    public PetriSimAlt(PetriNetAlt net) {
         this(net, new StateTime());
     }
 
-    public PetriSimTyped(String id, PetriNetTyped net, StateTime timeState) {
+    public PetriSimAlt(String id, PetriNetAlt net, StateTime timeState) {
         this(net, timeState);
         this.id = id;
     }
 
-    public PetriSimTyped(PetriNetTyped net, StateTime timeState) {
+    public PetriSimAlt(PetriNetAlt net, StateTime timeState) {
         this.net = net;
         this.timeState = timeState;
         name = net.getName();
@@ -58,16 +58,16 @@ public class PetriSimTyped implements Cloneable, Serializable {
     }
 
     @Override
-    public PetriSimTyped clone() throws CloneNotSupportedException{
+    public PetriSimAlt clone() throws CloneNotSupportedException{
         super.clone();
-        return new PetriSimTyped(this.getNet().clone());
+        return new PetriSimAlt(this.getNet().clone());
     }
 
     /**
      *
      * @return PetriNet
      */
-    public PetriNetTyped getNet() {
+    public PetriNetAlt getNet() {
         return net;
     }
 
@@ -83,7 +83,7 @@ public class PetriSimTyped implements Cloneable, Serializable {
      *
      * @return list of places for statistics which use for statistics
      */
-    public ArrayList<PetriPTypeMarks> getListPositionsForStatistica() {
+    public ArrayList<PetriPAlt> getListPositionsForStatistica() {
         return listPositionsForStatistica;
     }
 
@@ -92,11 +92,11 @@ public class PetriSimTyped implements Cloneable, Serializable {
      * Determines the next event and its moment.
      */
     public void eventMin() {
-        PetriTTypeMarks event = null; //пошук часу найближчої події
+        PetriTAlt event = null; //пошук часу найближчої події
         // якщо усі переходи порожні, то це означає зупинку імітації,
         // отже за null значенням eventMin можна відслідковувати зупинку імітації
         double min = Double.MAX_VALUE;
-        for (PetriTTypeMarks transition : listT) {
+        for (PetriTAlt transition : listT) {
             if (transition.getMinTime() < min) {
                 event = transition;
                 min = transition.getMinTime();
@@ -120,10 +120,10 @@ public class PetriSimTyped implements Cloneable, Serializable {
      *
      * @return the sorted list of transitions with the true firing condition
      */
-    public ArrayList<PetriTTypeMarks> findActiveT() {
-        ArrayList<PetriTTypeMarks> aT = new ArrayList<>();
+    public ArrayList<PetriTAlt> findActiveT() {
+        ArrayList<PetriTAlt> aT = new ArrayList<>();
 
-        for (PetriTTypeMarks transition : listT) {
+        for (PetriTAlt transition : listT) {
             if ((transition.condition(listP)) && (transition.getProbability() != 0)) {
                 aT.add(transition);
             }
@@ -166,12 +166,12 @@ public class PetriSimTyped implements Cloneable, Serializable {
      * It does the transitions input markers
      */
     public void input() {
-        ArrayList<PetriTTypeMarks> activeT = this.findActiveT();
+        ArrayList<PetriTAlt> activeT = this.findActiveT();
         if (activeT.isEmpty() && isBufferEmpty()) {
             timeMin = Double.MAX_VALUE;
         } else {
             while (!activeT.isEmpty()) {
-                PetriTTypeMarks tr = this.doConflikt(activeT);
+                PetriTAlt tr = this.doConflikt(activeT);
                 tr.actIn(listP, this.getCurrentTime());
                 activeT = this.findActiveT();
             }
@@ -186,7 +186,7 @@ public class PetriSimTyped implements Cloneable, Serializable {
         if (eventMin == null) return;
         if (this.getCurrentTime() <= this.getSimulationTime()) {
             eventMin.actOut(listP, this.getCurrentTime());
-            for (PetriTTypeMarks transition : listT) {
+            for (PetriTAlt transition : listT) {
                 if (transition.getBuffer() > 0 && transition.getMinTime() == this.getCurrentTime()) {
                     transition.actOut(listP, this.getCurrentTime());
                 }
@@ -200,12 +200,12 @@ public class PetriSimTyped implements Cloneable, Serializable {
      */
     public void doStatistics(double dt) {
         if (dt > 0) {
-            for (PetriPTypeMarks position : listPositionsForStatistica) {
+            for (PetriPAlt position : listPositionsForStatistica) {
                 position.changeMean(dt);
             }
         }
         if (dt > 0) {
-            for (PetriTTypeMarks transition : listT) {
+            for (PetriTAlt transition : listT) {
                 transition.changeMean(dt);
             }
         }
@@ -218,7 +218,7 @@ public class PetriSimTyped implements Cloneable, Serializable {
      */
     public boolean isBufferEmpty() {
         boolean c = true;
-        for (PetriTTypeMarks e : listT) {
+        for (PetriTAlt e : listT) {
             if (e.getBuffer() > 0) {
                 c = false;
                 break;
@@ -232,28 +232,15 @@ public class PetriSimTyped implements Cloneable, Serializable {
      */
     public void printMark() {
         StringBuilder sb = new StringBuilder("Mark in Net  " + this.getName() + "   ");
-        for (PetriPTypeMarks position : listP) {
-            sb.append(position.getTokens().size()).append("  ");
-        }
-        log.info(sb.toString());
-    }
-
-    public void printToken() {
-        StringBuilder sb = new StringBuilder("Mark in Net  " + this.getName() + "   ");
-        for (PetriPTypeMarks position : listP) {
-            for(Token t : position.getTokens()){
-                sb.append("1'(").append(t.suitId()).append(")");
-                if(!t.equals(position.getTokens().getLast())) sb.append("++");
-            }
-            if(position.getTokens().isEmpty()) sb.append("0 ");
-            sb.append(" ");
+        for (PetriPAlt position : listP) {
+            sb.append(position.getMark()).append("  ");
         }
         log.info(sb.toString());
     }
 
     public void printBuffer(){
         StringBuilder sb = new StringBuilder("Buffer in Net  " + this.getName() + "   ");
-        for (PetriTTypeMarks transition : listT) {
+        for (PetriTAlt transition : listT) {
             sb.append(transition.getBuffer()).append("  ");
         }
         log.info(sb.toString());
@@ -263,7 +250,7 @@ public class PetriSimTyped implements Cloneable, Serializable {
      *
      * @return the nearest event
      */
-    public final PetriTTypeMarks getEventMin() {
+    public final PetriTAlt getEventMin() {
         this.eventMin();
         return eventMin;
     }
@@ -274,8 +261,8 @@ public class PetriSimTyped implements Cloneable, Serializable {
      * @param transitions the list of transitions
      * @return the transition - winner of conflict
      */
-    public PetriTTypeMarks doConflikt(ArrayList<PetriTTypeMarks> transitions) {//
-        PetriTTypeMarks aT = transitions.getFirst();
+    public PetriTAlt doConflikt(ArrayList<PetriTAlt> transitions) {//
+        PetriTAlt aT = transitions.getFirst();
         if (transitions.size() > 1) {
             aT = transitions.getFirst();
             int i = 0;
@@ -357,19 +344,19 @@ public class PetriSimTyped implements Cloneable, Serializable {
     public void setIsWarmedUp(boolean is){
         if(warmedUp == is) return;
         this.warmedUp = is;
-        for(PetriTTypeMarks t : listT){
+        for(PetriTAlt t : listT){
             t.setWarmedUp(is);
         }
-        for (PetriPTypeMarks p : listP) {
+        for (PetriPAlt p : listP) {
             p.setWarmedUp(is);
         }
     }
 
-    public PetriPTypeMarks findPlaceByName(String name) {
+    public PetriPAlt findPlaceByName(String name) {
         return Arrays.stream(listP).filter(p -> p.getName().equals(name)).findFirst().orElse(null);
     }
 
-    public PetriTTypeMarks findTransitionByName(String name) {
+    public PetriTAlt findTransitionByName(String name) {
         return Arrays.stream(listT).filter(t -> t.getName().equals(name)).findFirst().orElse(null);
     }
 }

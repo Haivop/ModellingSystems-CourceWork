@@ -6,7 +6,7 @@ import ua.stetsenkoinna.petriobj.PetriElementId;
 
 import java.io.Serializable;
 
-public class ArcInTypeMarks implements Cloneable, Serializable {
+public class ArcInAlt implements Cloneable, Serializable {
 
     private static final Logger log = LoggerFactory.getLogger(ua.stetsenkoinna.petriobj.ArcIn.class);
 
@@ -20,7 +20,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
     private String nameT;
     private static int next = 0;
 
-    public ArcInTypeMarks() {
+    public ArcInAlt() {
         id = PetriElementId.forArc();
         number = next;
         next++;
@@ -33,7 +33,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
      * @param K arc multiplicity
      *
      */
-    public ArcInTypeMarks(int P, int T, int K) {
+    public ArcInAlt(int P, int T, int K) {
         id = PetriElementId.forArc();
         number = next;
         next++;
@@ -48,7 +48,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
      * @param P number of place
      * @param T number of transition
      */
-    public ArcInTypeMarks(PetriPTypeMarks P, PetriTTypeMarks T) {
+    public ArcInAlt(PetriPAlt P, PetriTAlt T) {
         id = PetriElementId.forArc();
         number = next;
         next++;
@@ -66,7 +66,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
      * @param T number of transition
      * @param K arc multiplicity
      */
-    public ArcInTypeMarks(PetriPTypeMarks P, PetriTTypeMarks T, int K) {
+    public ArcInAlt(PetriPAlt P, PetriTAlt T, int K) {
         id = PetriElementId.forArc();
         number = next;
         next++;
@@ -85,7 +85,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
      * @param K arc multiplicity
      * @param isInf arc is informational
      */
-    public ArcInTypeMarks(PetriPTypeMarks P, PetriTTypeMarks T, int K, boolean isInf) {
+    public ArcInAlt(PetriPAlt P, PetriTAlt T, int K, boolean isInf) {
         id = PetriElementId.forArc();
         number = next;
         next++;
@@ -97,7 +97,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
         nameT = T.getName();
     }
 
-    public ArcInTypeMarks(ArcInTypeMarks arcIn) {
+    public ArcInAlt(ArcInAlt arcIn) {
         this(arcIn.getNumP(), arcIn.getNumT(), arcIn.getQuantity());
         inf = arcIn.getIsInf();
     }
@@ -110,7 +110,7 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
      * @param T number of transition
      * @param K arc multiplicity
      */
-    public ArcInTypeMarks(String id, int P, int T, int K) {
+    public ArcInAlt(String id, int P, int T, int K) {
         this.id = PetriElementId.fromString(id);
         number = next;
         next++;
@@ -241,9 +241,9 @@ public class ArcInTypeMarks implements Cloneable, Serializable {
      * @throws CloneNotSupportedException if Petri net has invalid structure
      */
     @Override
-    public ArcInTypeMarks clone() throws CloneNotSupportedException {
+    public ArcInAlt clone() throws CloneNotSupportedException {
         super.clone();
-        return new ArcInTypeMarks(numP, numT, k);
+        return new ArcInAlt(numP, numT, k);
     }
 
     /**

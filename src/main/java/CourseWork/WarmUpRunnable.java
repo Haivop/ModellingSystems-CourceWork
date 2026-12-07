@@ -1,8 +1,8 @@
 package CourseWork;
 
-import CourseWork.Petri.PetriPTypeMarks;
-import CourseWork.Petri.PetriSimTyped;
-import CourseWork.Petri.PetriTTypeMarks;
+import CourseWork.Petri.PetriPAlt;
+import CourseWork.Petri.PetriSimAlt;
+import CourseWork.Petri.PetriTAlt;
 
 import java.io.IOException;
 
@@ -24,24 +24,30 @@ public class WarmUpRunnable implements Runnable {
         double[][] data = new double[runs][];
 
         for (int j = 0; j < runs; j++) {
-            PetriSimTyped sim = new PetriSimTyped(model.netFactory.create());
-            PetriPTypeMarks place = sim.findPlaceByName(name);
-            PetriTTypeMarks transition = sim.findTransitionByName(name);
+            PetriSimAlt sim = new PetriSimAlt(model.netFactory.create());
+            PetriPAlt place = sim.findPlaceByName(name);
+            PetriTAlt transition = sim.findTransitionByName(name);
 
             double[] series;
-            if(place == null && transition != null) {
+            if (transition != null && place != null) {
+                throw new IllegalArgumentException("Спільна назва позиції з переходом !!");
+            } else if (transition == null && place == null) {
+                series = model.go(
+                        sim, N,
+                        () -> Statistics.statisticSupplier(sim, name)
+                );
+            } else if(place == null) {
                 series = model.go(
                         sim, N,
                         () -> Statistics.statisticSupplierTransition(transition)
                 );
-            } else if (transition == null && place != null) {
+            } else {
                 series = model.go(
                         sim, N,
                         () -> Statistics.statisticSupplierPlace(place)
                 );
-            } else {
-                throw new IllegalArgumentException("Спільна назва позиції з переходом !!");
             }
+
             if (series.length != N)
                 throw new IllegalStateException("Прогін " + (j + 1) + ": очікувалось " + N + " точок");
 

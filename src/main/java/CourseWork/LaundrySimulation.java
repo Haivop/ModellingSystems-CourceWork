@@ -1,6 +1,6 @@
 package CourseWork;
 
-import CourseWork.Petri.PetriSimTyped;
+import CourseWork.Petri.PetriSimAlt;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,12 +41,12 @@ public class LaundrySimulation {
     }
 
     public void run(){
-        PetriSimTyped sim = new PetriSimTyped(netFactory.create());
+        PetriSimAlt sim = new PetriSimAlt(netFactory.create());
         go(sim);
         Statistics.gatherStatistics(sim, warmup);
     }
 
-    protected void go(PetriSimTyped sim) {
+    protected void go(PetriSimAlt sim) {
         sim.setSimulationTime(simulationTime);
         sim.setTimeCurr(0.0);
 

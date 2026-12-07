@@ -7,9 +7,9 @@ import org.slf4j.LoggerFactory;
 import javax.swing.*;
 import java.io.Serializable;
 
-public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Serializable {
+public class PetriTAlt extends PetriMainElement implements Cloneable, Serializable {
 
-    private static final Logger log = LoggerFactory.getLogger(PetriTTypeMarks.class);
+    private static final Logger log = LoggerFactory.getLogger(PetriTAlt.class);
 
     private final PetriElementId id;
     private String name;
@@ -21,10 +21,6 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
     private final ArrayList<Integer> quantInwithInf = new ArrayList<>();
     private final ArrayList<Integer> outP = new ArrayList<>();
     private final ArrayList<Integer> quantOut = new ArrayList<>();
-    private final ArrayList<SuitMode> suitModeOut = new ArrayList<>();
-
-    private final Set<Token> inService = new HashSet<>();
-    private final Random rand = new Random();
 
     private int buffer;
     private int priority;
@@ -53,7 +49,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param n name of transition
      * @param tS timed delay
      */
-    public PetriTTypeMarks(String n, double tS) {
+    public PetriTAlt(String n, double tS) {
         id = PetriElementId.forTransition(n);
         name = n;
         number = next;
@@ -81,7 +77,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param tS timed delay
      * @param prior value of priority
      */
-    public PetriTTypeMarks(String n, double tS, int prior) {
+    public PetriTAlt(String n, double tS, int prior) {
         this(n, tS);
         priority = prior;
     }
@@ -92,7 +88,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param tS timed delay
      * @param prob value of probability
      */
-    public PetriTTypeMarks(String n, double tS, double prob) {
+    public PetriTAlt(String n, double tS, double prob) {
         this(n,tS);
         probability = prob;
     }
@@ -100,7 +96,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      *
      * @param n name of transition
      */
-    public PetriTTypeMarks(String n) {
+    public PetriTAlt(String n) {
         this(n,0.0);
     }
 
@@ -110,7 +106,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param n name of transition
      * @param tS timed delay
      */
-    public PetriTTypeMarks(String id, String n, double tS) {
+    public PetriTAlt(String id, String n, double tS) {
         this.id = PetriElementId.fromString(id);
         name = n;
         number = next;
@@ -138,12 +134,12 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param tS timed delay
      * @param prior value of priority
      */
-    public PetriTTypeMarks(String id, String n, double tS, int prior) {
+    public PetriTAlt(String id, String n, double tS, int prior) {
         this(id, n, tS);
         priority = prior;
     }
 
-    public PetriTTypeMarks(PetriTTypeMarks transition) {
+    public PetriTAlt(PetriTAlt transition) {
         this(transition.getName(), transition.getParameter());
         setDistribution(transition.getDistribution(), transition.getParameter());
         priority = transition.getPriority();
@@ -160,7 +156,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param tS timed delay
      * @param prob value of probability
      */
-    public PetriTTypeMarks(String id, String n, double tS, double prob) {
+    public PetriTAlt(String id, String n, double tS, double prob) {
         this(id, n,tS);
         probability = prob;
     }
@@ -168,7 +164,7 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param id unique number for saving on server*
      * @param n name of transition
      */
-    public PetriTTypeMarks(String id, String n) {
+    public PetriTAlt(String id, String n) {
         this(id, n,0.0);
     }
 
@@ -395,12 +391,12 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param arcs array of input arcs
      * @throws ua.stetsenkoinna.petriobj.ExceptionInvalidTimeDelay if Petri net has invalid structure
      */
-    public void createInP(ArcInTypeMarks[] arcs) throws ua.stetsenkoinna.petriobj.ExceptionInvalidTimeDelay {
+    public void createInP(ArcInAlt[] arcs) throws ua.stetsenkoinna.petriobj.ExceptionInvalidTimeDelay {
         inPwithInf.clear();
         quantInwithInf.clear();
         inP.clear();
         quantIn.clear();
-        for (ArcInTypeMarks arc: arcs) {
+        for (ArcInAlt arc: arcs) {
             if (arc.getNumT() == this.getNumber()) {
                 if (arc.getIsInf()) {
                     inPwithInf.add(arc.getNumP());
@@ -425,15 +421,13 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @param arcs array of output arcs
      * @throws ua.stetsenkoinna.petriobj.ExceptionInvalidTimeDelay if Petri net has invalid structure
      */
-    public void createOutP(ArcOutTypeMarks[] arcs) throws ExceptionInvalidTimeDelay {
+    public void createOutP(ArcOutAlt[] arcs) throws ExceptionInvalidTimeDelay {
         getOutP().clear();
         quantOut.clear();
-        suitModeOut.clear();
-        for (ArcOutTypeMarks arc: arcs) {
+        for (ArcOutAlt arc: arcs) {
             if ( arc.getNumT() == this.getNumber()) {
                 getOutP().add(arc.getNumP());
                 quantOut.add(arc.getQuantity());
-                suitModeOut.add(arc.getSuitMode());
             }
         }
         if (getOutP().isEmpty()) {
@@ -459,64 +453,21 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
 
     }
 
-    private Set<Token> matchQueueTokens(PetriPTypeMarks[] pp) {
-        List<PetriPTypeMarks> queues = new ArrayList<>();
-        for (int idx : inP) {
-            if (pp[idx].isQueue()) queues.add(pp[idx]);
-        }
-        if (queues.size() < 2) return Set.of();
-
-        int randomQueue = rand.nextInt(0, queues.size());
-
-        for (Token candidate : queues.get(randomQueue).getTokens()) {
-            Set<Token> in = new HashSet<>();
-            in.add(candidate);
-            boolean ok = true;
-            for (int k = 0; k < queues.size(); k++) {
-                if(k == randomQueue) continue;
-                Optional<Token> m = queues.get(k).getTokens().stream()
-                        .filter(t -> t.suitId() == candidate.suitId())
-                        .findFirst();
-                if (m.isEmpty()) { ok = false; break; }
-                in.add(m.get());
-            }
-            if (ok) return in;
-        }
-        return null;
-    }
-
-    public boolean condition(PetriPTypeMarks[] pp) {
+    public boolean condition(PetriPAlt[] pp) {
         if(buffer > 0) return false;
         for (int i = 0; i < inP.size(); i++)
             if (pp[inP.get(i)].getMark() < quantIn.get(i)) return false;
         for (int i = 0; i < inPwithInf.size(); i++)
             if (pp[inPwithInf.get(i)].getMark() < quantInwithInf.get(i)) return false;
-        return matchQueueTokens(pp) != null;
+        return true;
     }
 
-    public void actIn(PetriPTypeMarks[] pp, double currentTime) {
+    public void actIn(PetriPAlt[] pp, double currentTime) {
         if (!this.condition(pp)) return;
 
-        Set<Token> finalIn = new HashSet<>();
-        if(inP.size() > 1){
-            Set<Token> matched = matchQueueTokens(pp);
-            if(matched != null) finalIn.addAll(matched);
-        }
-
-        inService.clear();
         for (int i = 0; i < inP.size(); i++) {
-            PetriPTypeMarks place = pp[inP.get(i)];
-            Set<Token> toTake;
-
-            if (place.isQueue() && !finalIn.isEmpty()) {
-                toTake = finalIn;
-            } else {
-                int n = quantIn.get(i);
-                toTake = new HashSet<>(place.getTokens().subList(0, n));
-            }
-            inService.addAll(place.take(toTake));
+            pp[inP.get(i)].decreaseMark(quantIn.get(i));
         }
-
         timeOut = currentTime + this.getTimeServ();
 
         if(moments){
@@ -529,16 +480,12 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
         this.minEvent();
     }
 
-    public void actOut(PetriPTypeMarks[] pp, double currentTime) {  // parameter current time ia added by Inna 11.07.2018 for protocol events
+    public void actOut(PetriPAlt[] pp, double currentTime) {  // parameter current time ia added by Inna 11.07.2018 for protocol events
         if (buffer > 0) {
-            Token parent = chooseParent(inService);
-            for (int j = 0; j < getOutP().size(); j++) {
-                for (int n = 0; n < quantOut.get(j); n++) {
-                    pp[getOutP().get(j)].addToken(spawn(parent, suitModeOut.get(j), currentTime));
-                }
+            for (int i = 0; i < outP.size(); i++) {
+                pp[outP.get(i)].increaseMark(quantOut.get(i));
             }
             timeOut = Double.MAX_VALUE;
-            inService.clear();
 
             if(moments){
                 outMoments.add(currentTime);
@@ -548,31 +495,6 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
                 observedMin = buffer;
             }
         }
-    }
-
-    private static Token chooseParent(Set<Token> consumed) {
-        for (Token t : consumed) {
-            if (t.hasSuit()) {
-                return t;
-            }
-        }
-        return consumed.isEmpty() ? null : consumed.iterator().next();
-    }
-
-    /**
-     * Створює вихідний маркер відповідно до режиму дуги
-     */
-    private static Token spawn(Token parent, SuitMode mode, double currentTime) {
-        return switch (mode) {
-            case NEW -> Token.newSuit(currentTime);
-            case NONE -> Token.NONE;
-            case INHERIT -> parent == null ? Token.NONE : parent;
-            case END -> parent.setEndTime(currentTime);
-        };
-    }
-
-    public Set<Token> getTokensInService() {
-        return Collections.unmodifiableSet(inService);
     }
 
     /**
@@ -628,8 +550,8 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
      * @throws CloneNotSupportedException if Petri net has invalid structure
      */
     @Override
-    public PetriTTypeMarks clone() throws CloneNotSupportedException {
-        PetriTTypeMarks T = new PetriTTypeMarks(name, parametr);
+    public PetriTAlt clone() throws CloneNotSupportedException {
+        PetriTAlt T = new PetriTAlt(name, parametr);
         T.setDistribution(distribution, parametr);
         T.setPriority(priority);
         T.setProbability(probability);
@@ -703,83 +625,5 @@ public class PetriTTypeMarks extends PetriMainElement implements Cloneable, Seri
 
     public void setWarmedUp(boolean warmedUp) {
         isWarmedUp = warmedUp;
-    }
-
-    public static class EventMoments{
-        private List<Interval> list = new ArrayList<>();
-
-        /**
-         * @return the list
-         */
-        public List<Interval> getList() {
-            return list;
-        }
-
-        /**
-         * @param list the list to set
-         */
-        public void setList(List<Interval> list) {
-            this.list = list;
-        }
-
-        public static class Interval{
-            private final Double in;
-            private final Double out;
-            Interval(Double t1, Double t2){
-                in = t1;
-                out = t2;
-            }
-
-            /**
-             * @return the in
-             */
-            public Double getIn() {
-                return in;
-            }
-
-            /**
-             * @return the out
-             */
-            public Double getOut() {
-                return out;
-            }
-        }
-
-        public EventMoments(List<Double> listIn, List<Double> listOut){
-            int j;
-            for(j=0; j< listOut.size(); j++){
-                list.add(new Interval(listIn.get(j), listOut.get(j)));
-            }
-            if(j<listIn.size()){
-                for(j=listOut.size(); j<listIn.size();j++)
-                    list.add(new Interval(listIn.get(j), Double.MAX_VALUE));
-            }
-        }
-    }
-
-    public void printEventMoments() {
-        if (moments) {
-            EventMoments events = new EventMoments(inMoments, outMoments);
-            log.info(this.getName());
-            for (EventMoments.Interval interval : events.getList()) {
-                log.info("{}  {}", interval.getIn(), interval.getOut());
-            }
-        } else{
-            log.info("Set parameter 'moments' = true");
-        }
-    }
-
-    /**
-     * @return the id
-     */
-    public String getId() {
-        return id != null ? id.getValue() : null;
-    }
-
-    /**
-     * @return the id wrapper
-     */
-    public PetriElementId getIdWrapper() {
-        return id;
     }
 }

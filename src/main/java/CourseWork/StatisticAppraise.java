@@ -106,7 +106,7 @@ public class StatisticAppraise {
         int n = plan.length;
         int k = plan[0].length;
 
-        int terms = 1 << k;                       // 2^k, враховуючи b0
+        int terms = 1 << k;
         if (coefs.length != terms) {
             throw new IllegalArgumentException(
                     "Очікується " + terms + " коефіцієнтів, передано " + coefs.length);
@@ -114,7 +114,7 @@ public class StatisticAppraise {
 
         int[] masks = new int[terms];
         int pos = 0;
-        masks[pos++] = 0;                         // b0
+        masks[pos++] = 0;
         for (int size = 1; size <= k; size++) {
             for (int mask = 1; mask < terms; mask++) {
                 if (Integer.bitCount(mask) == size) {

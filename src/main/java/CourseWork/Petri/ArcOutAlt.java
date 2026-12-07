@@ -8,7 +8,7 @@ import ua.stetsenkoinna.petriobj.PetriElementId;
 
 import java.io.Serializable;
 
-public class ArcOutTypeMarks implements Cloneable, Serializable {
+public class ArcOutAlt implements Cloneable, Serializable {
 
     private static final Logger log = LoggerFactory.getLogger(ArcOut.class);
 
@@ -20,9 +20,8 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
     private String nameT;
     private String nameP;
     private static int next = 0;
-    private SuitMode suitMode = SuitMode.INHERIT;
 
-    public ArcOutTypeMarks() {
+    public ArcOutAlt() {
         id = ua.stetsenkoinna.petriobj.PetriElementId.forArc();
         number = next;
         next++;
@@ -34,7 +33,7 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
      * @param P number of place
      * @param K arc multiplicity
      */
-    public ArcOutTypeMarks(int T, int P, int K) {
+    public ArcOutAlt(int T, int P, int K) {
         id = ua.stetsenkoinna.petriobj.PetriElementId.forArc();
         number = next;
         next++;
@@ -49,7 +48,7 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
      * @param P number of place
      * @param K arc multiplicity
      */
-    public ArcOutTypeMarks(PetriTTypeMarks T, PetriPTypeMarks P, int K) {
+    public ArcOutAlt(PetriTAlt T, PetriPAlt P, int K) {
         id = ua.stetsenkoinna.petriobj.PetriElementId.forArc();
         number = next;
         next++;
@@ -60,14 +59,8 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
         nameT = T.getName();
     }
 
-    public ArcOutTypeMarks(PetriTTypeMarks T, PetriPTypeMarks P, int K, SuitMode mode) {
-        this(T, P, K);
-        setSuitMode(mode);
-    }
-
-    public ArcOutTypeMarks(ArcOutTypeMarks arcOut) {
+    public ArcOutAlt(ArcOutAlt arcOut) {
         this(arcOut.getNumT(), arcOut.getNumP(), arcOut.getQuantity());
-        suitMode = arcOut.getSuitMode();
     }
 
     /**
@@ -78,22 +71,13 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
      * @param P number of place
      * @param K arc multiplicity
      */
-    public ArcOutTypeMarks(String id, int T, int P, int K) {
+    public ArcOutAlt(String id, int T, int P, int K) {
         this.id = ua.stetsenkoinna.petriobj.PetriElementId.fromString(id);
         number = next;
         next++;
         numP = P;
         numT = T;
         k = K;
-    }
-
-
-    public SuitMode getSuitMode() {
-        return suitMode;
-    }
-
-    public void setSuitMode(SuitMode mode) {
-        suitMode = mode == null ? SuitMode.INHERIT : mode;
     }
 
     /**
@@ -201,10 +185,9 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
      * @throws CloneNotSupportedException if Petri net has invalid structure
      */
     @Override
-    public ArcOutTypeMarks clone() throws CloneNotSupportedException {
+    public ArcOutAlt clone() throws CloneNotSupportedException {
         super.clone();
-        ArcOutTypeMarks copy = new ArcOutTypeMarks(numT, numP, k);
-        copy.suitMode = suitMode;
+        ArcOutAlt copy = new ArcOutAlt(numT, numP, k);
         return copy;
     }
 
@@ -221,5 +204,4 @@ public class ArcOutTypeMarks implements Cloneable, Serializable {
     public PetriElementId getIdWrapper() {
         return id;
     }
-
 }

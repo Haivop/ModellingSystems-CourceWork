@@ -12,21 +12,21 @@ import java.util.ArrayList;
  *
  * @author Inna V. Stetsenko
  */
-public class PetriNetTyped implements Cloneable, Serializable {
+public class PetriNetAlt implements Cloneable, Serializable {
 
-    private static final Logger log = LoggerFactory.getLogger(PetriNetTyped.class);
+    private static final Logger log = LoggerFactory.getLogger(PetriNetAlt.class);
 
     /**
      * @return the ListIn
      */
-    public ArcInTypeMarks[] getListIn() {
+    public ArcInAlt[] getListIn() {
         return ListIn;
     }
 
     /**
      * @return the ListOut
      */
-    public ArcOutTypeMarks[] getListOut() {
+    public ArcOutAlt[] getListOut() {
         return ListOut;
     }
 
@@ -35,10 +35,10 @@ public class PetriNetTyped implements Cloneable, Serializable {
     private int numT;
     private int numIn;
     private int numOut;
-    private PetriPTypeMarks[] ListP = new PetriPTypeMarks[numP];
-    private PetriTTypeMarks[] ListT = new PetriTTypeMarks[numT];
-    private ArcInTypeMarks[] ListIn = new ArcInTypeMarks[numIn];
-    private ArcOutTypeMarks[] ListOut = new ArcOutTypeMarks[numOut];
+    private PetriPAlt[] ListP = new PetriPAlt[numP];
+    private PetriTAlt[] ListT = new PetriTAlt[numT];
+    private ArcInAlt[] ListIn = new ArcInAlt[numIn];
+    private ArcOutAlt[] ListOut = new ArcOutAlt[numOut];
 
     /**
      * Construct Petri net for given set of places, set of transitions, set of
@@ -50,7 +50,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      * @param In set of arcs directed from place to transition
      * @param Out set of arcs directed from transition to place
      */
-    public PetriNetTyped(String s, PetriPTypeMarks[] pp, PetriTTypeMarks[] TT, ArcInTypeMarks[] In, ArcOutTypeMarks[] Out) {
+    public PetriNetAlt(String s, PetriPAlt[] pp, PetriTAlt[] TT, ArcInAlt[] In, ArcOutAlt[] Out) {
         name = s;
         numP = pp.length;
         numT = TT.length;
@@ -61,7 +61,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
         ListIn = In;
         ListOut = Out;
 
-        for (PetriTTypeMarks transition : ListT) {
+        for (PetriTAlt transition : ListT) {
             try {
                 transition.createInP(ListIn);
                 transition.createOutP(ListOut);
@@ -92,9 +92,9 @@ public class PetriNetTyped implements Cloneable, Serializable {
      * @param Out set of arcs directed from transition to place
      * @throws ExceptionInvalidTimeDelay if Petri net has invalid structure
      */
-    public PetriNetTyped(String s,
-                         ArrayList<PetriPTypeMarks> pp, ArrayList<PetriTTypeMarks> TT,
-                         ArrayList<ArcInTypeMarks> In, ArrayList<ArcOutTypeMarks> Out)
+    public PetriNetAlt(String s,
+                       ArrayList<PetriPAlt> pp, ArrayList<PetriTAlt> TT,
+                       ArrayList<ArcInAlt> In, ArrayList<ArcOutAlt> Out)
             throws ExceptionInvalidTimeDelay
     {
         name = s;
@@ -102,10 +102,10 @@ public class PetriNetTyped implements Cloneable, Serializable {
         numT = TT.size();
         numIn = In.size();
         numOut = Out.size();
-        ListP = new PetriPTypeMarks[numP];
-        ListT = new PetriTTypeMarks[numT];
-        ListIn = new ArcInTypeMarks[numIn];
-        ListOut = new ArcOutTypeMarks[numOut];
+        ListP = new PetriPAlt[numP];
+        ListT = new PetriTAlt[numT];
+        ListIn = new ArcInAlt[numIn];
+        ListOut = new ArcOutAlt[numOut];
 
         for (int j = 0; j < numP; j++) {
             ListP[j] = pp.get(j);
@@ -122,7 +122,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
             ListOut[j] = Out.get(j);
         }
 
-        for (PetriTTypeMarks transition : ListT) {
+        for (PetriTAlt transition : ListT) {
             transition.createInP( ListIn);
             transition.createOutP( ListOut);
         }
@@ -156,7 +156,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      * @throws ExceptionInvalidTimeDelay naming the first transition with no consuming input at all
      */
     public void validateStructure() throws ExceptionInvalidTimeDelay {
-        for (PetriTTypeMarks transition : ListT) {
+        for (PetriTAlt transition : ListT) {
             if (!transition.hasConsumingInput()) {
                 throw new ExceptionInvalidTimeDelay(
                         "Transition " + transition.getName() + " hasn't input positions!");
@@ -168,7 +168,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      *
      * @return array of Petri net places
      */
-    public PetriPTypeMarks[] getListP() {
+    public PetriPAlt[] getListP() {
         return ListP;
     }
 
@@ -176,7 +176,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      *
      * @return array of Petri net transitions
      */
-    public PetriTTypeMarks[] getListT() {
+    public PetriTAlt[] getListT() {
         return ListT;
     }
 
@@ -184,7 +184,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      *
      * @return array of Petri net input arcs
      */
-    public ArcInTypeMarks[] getArcIn() {
+    public ArcInAlt[] getArcIn() {
         return getListIn();
     }
 
@@ -192,7 +192,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      *
      * @return array of Petri net output arcs
      */
-    public ArcOutTypeMarks[] getArcOut() {
+    public ArcOutAlt[] getArcOut() {
         return getListOut();
     }
 
@@ -205,7 +205,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
     public int strToNumP(String s) {
         
         int a = -1;
-        for (PetriPTypeMarks e : ListP) {
+        for (PetriPAlt e : ListP) {
             if (s.equalsIgnoreCase(e.getName())) {
                 a = e.getNumber();
                 
@@ -255,25 +255,6 @@ public class PetriNetTyped implements Cloneable, Serializable {
     }
 
     /**
-     * Finds the place of Petri net with given name and given set of places
-     *
-     * @param s name of place
-     * @param pp array of places
-     * @return the number of place
-     */
-    public int strToNumP(String s, PetriP[] pp) {
-   
-        int a = -1;
-        for (PetriP e : pp) {
-            if (s.equalsIgnoreCase(e.getName())) {
-                a = e.getNumber();
-                
-            }
-        }
-        return a;
-    }
-
-    /**
      * Finds the transition of Petri net with given name
      *
      * @param s name of transition
@@ -282,7 +263,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
     public int strToNumT(String s) {
         
         int a = -1;
-        for (PetriTTypeMarks e : ListT) {
+        for (PetriTAlt e : ListT) {
             if (s.equalsIgnoreCase(e.getName())) {
                 a = e.getNumber();
                 
@@ -296,7 +277,7 @@ public class PetriNetTyped implements Cloneable, Serializable {
      */
     public void printMark() {
         StringBuilder sb = new StringBuilder("Mark in Net  " + this.getName() + "   ");
-        for (PetriPTypeMarks position: ListP) {
+        for (PetriPAlt position: ListP) {
             sb.append(position.getMark()).append("  ");
         }
         log.info(sb.toString());
@@ -304,22 +285,22 @@ public class PetriNetTyped implements Cloneable, Serializable {
 
     public void printBuffer() {
         StringBuilder sb = new StringBuilder("Buffer in Net  " + this.getName() + "   ");
-        for (PetriTTypeMarks transition: ListT) {
+        for (PetriTAlt transition: ListT) {
             sb.append(transition.getBuffer()).append("  ");
         }
         log.info(sb.toString());
     }
     
     @Override
-    public PetriNetTyped clone() throws CloneNotSupportedException //14.11.2012
+    public PetriNetAlt clone() throws CloneNotSupportedException //14.11.2012
     {
         super.clone();
-        PetriPTypeMarks[] copyListP = new PetriPTypeMarks[numP];
-        PetriTTypeMarks[] copyListT = new PetriTTypeMarks[numT];
-        ArcInTypeMarks[] copyListIn = new ArcInTypeMarks[numIn];
-        ArcOutTypeMarks[] copyListOut = new ArcOutTypeMarks[numOut];
+        PetriPAlt[] copyListP = new PetriPAlt[numP];
+        PetriTAlt[] copyListT = new PetriTAlt[numT];
+        ArcInAlt[] copyListIn = new ArcInAlt[numIn];
+        ArcOutAlt[] copyListOut = new ArcOutAlt[numOut];
         for (int j = 0; j < numP; j++) {
-            copyListP[j] = ListP[j].clone();
+            copyListP[j] = (PetriPAlt) ListP[j].clone();
         }
         for (int j = 0; j < numT; j++) {
             copyListT[j] = ListT[j].clone();
@@ -335,6 +316,6 @@ public class PetriNetTyped implements Cloneable, Serializable {
             copyListOut[j].setNameP(getListOut()[j].getNameP());
             copyListOut[j].setNameT(getListOut()[j].getNameT());
         }
-        return new PetriNetTyped(name, copyListP, copyListT, copyListIn, copyListOut);
+        return new PetriNetAlt(name, copyListP, copyListT, copyListIn, copyListOut);
     }
 }

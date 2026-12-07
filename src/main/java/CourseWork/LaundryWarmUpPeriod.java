@@ -1,6 +1,6 @@
 package CourseWork;
 
-import CourseWork.Petri.PetriSimTyped;
+import CourseWork.Petri.PetriSimAlt;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.concurrent.ExecutorService;
@@ -11,9 +11,9 @@ import java.util.function.Supplier;
 public class LaundryWarmUpPeriod extends LaundrySimulation {
     private static final int MIN_RUNS = 5;
     private final double monitoringInterval;
-    private static String[] names = new String[]{
-            "пошкоджений костюм у клієнта",
-            "цілий костюм у клієнта",
+    private static final String[] names = new String[]{
+            "(Сер. час в системі пошкоджених)",
+            "(Сер. час в системі цілих)",
             "обробка оператором 1",
             "обробка оператором 2",
             "обробка оператором 3",
@@ -68,7 +68,7 @@ public class LaundryWarmUpPeriod extends LaundrySimulation {
     }
 
     public double[] go(
-            PetriSimTyped sim, int N,
+            PetriSimAlt sim, int N,
             Supplier<Double> statisticFunc
     ) {
         sim.setSimulationTime(super.simulationTime);
